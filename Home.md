@@ -3,6 +3,10 @@ This page give a rough overview about Byzantine Fault Tolerance (BFT) and how th
 
 Fore a detailed description of the BFT protocol read the paper [Practical Byzantine Fault Tolerance](http://pmg.csail.mit.edu/papers/osdi99.pdf).
 
+## Table of Contents
+ - [Introduction](#short-introduction)
+ - [BFT in a Nutshell](#bft-in-a-nutshell)
+
 ### Short Introduction
 The number of online services which are used in the daily life is largely increasing, just like the
 requirements the provider and customers lay down on them. Many of these systems consist of critical
