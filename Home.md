@@ -26,6 +26,9 @@ Thus, the robustness and availability can be increased as the service doesn't fa
  - *byzantine* failure:<br>
   An even worse scenario leads to a replica which continues to work but doesn't follow its specification. Reasons for that may attacks on the systems, programming erros (bugs) or hardware glitches. 
 
-Therefore the replicate state machine service has t become *fault tolerant*. One general concept for handling *fail-stop* and *byzantine* failures is the **B**yzantine **F**ault **T**olerance protocol.
+Therefore the replicate state machine service has to become *fault tolerant* and be able to agree on a state consens. One general concept for handling *fail-stop* and *byzantine* failures is the **B**yzantine **F**ault **T**olerance protocol.
 
 ### BFT In A Nutshell
+A BFT system consists of a single leader `L` and a number of follower `F_j` machines. When a client `C` requests  an operation `o_i`, the request `r` is sent to the leader which starts the three consensus rounds.
+
+...
