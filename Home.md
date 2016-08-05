@@ -6,6 +6,7 @@ Fore a detailed description of the BFT protocol read the paper [Practical Byzant
 ## Table of Contents
  - [Introduction](#short-introduction)
  - [BFT in a Nutshell](#bft-in-a-nutshell)
+ - [Multi-Leader Approach](#multi-leader-approach)
 
 ### Short Introduction
 The number of online services which are used in the daily life is largely increasing, just like the
