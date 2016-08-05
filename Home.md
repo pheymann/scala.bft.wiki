@@ -40,3 +40,12 @@ A BFT system consists of a single leader `L` and a number of follower `F_j` mach
  3. **Commit**: again all replicas send a `commit` message to all other machines and wait for `2f + 1`  acknowledgments. Now the system agreed on the same request and is able to execute it. (number of messages: n^2)
 
 Afterwards the replicas returning the result of the operation execution to the requesting client `C`. This is waiting for `f + 1` responses.
+
+As it is easy to see two main problems arise with the protocol:
+ - resource consumption: to agree on one request `2n^2 + n` messages are sent within the system. Furthermore `3f + 1` machines have to be provided to hold the consistency guarantees. Compared to `f + 1` machines and `n^2 + n` (?) messages sent for a fail-stop protocol, this is a huge increase.
+ - single leader bottleneck (performance): to gain the total order all messages have to be sent through the single leader making him the performance bottleneck. The leader `L` determines the overall system performance.
+
+### Multi-Leader Approach
+There are a number of optimizations e.g. avoiding the consensus steps for read only requests, but they all do not reduce the overall number of messages during agreement or machines necessary to provide consistency. But it is possible to improve the performance introducing multiple leader and therefore parallelism into the protocol.
+
+...
