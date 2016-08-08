@@ -74,3 +74,6 @@ A cross-border request accesses state objects across multiple partitions, thus f
 --image
 
 Only when `r_i` is ready it can be used for consensus and execution. This ways the consistency can be guaranteed. But it will happen that `r_i` is at head for some `Q_j` at time `t` and for other `Q_k` not, which introduces active waiting until `HEAD(Q_k) = r_i` for all `k`.
+
+#### Deadlock Resolution for Cross-Border Requests
+...
