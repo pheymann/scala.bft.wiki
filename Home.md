@@ -49,4 +49,26 @@ As it is easy to see two main problems arise with the protocol:
 ### Multi-Leader Approach
 There are a number of optimizations e.g. avoiding the consensus steps for read only requests, but they all do not reduce the overall number of messages during agreement or machines necessary to provide consistency. But it is possible to improve the performance introducing multiple leader and therefore parallelism into the protocol.
 
-...
+The basic assumption within BFT is that all requests are depending on each other because the state objects they try to access are fully dependent, thus making it necessary to obtain a total order and a single leader. But this hasn't to be true especially in real world applications. There state objects and therefore request might be grouped as they are geographically or access permission related. E.g. some objects of the state may by only accessable with certain rights for certain clients making them independent of changes done to other objects. Or they can be even fully independent as in a distributed hash-map. If you take this information into account it is possible to split up the global state `S` into multiple **partitions** each with its own **partial order**.
+
+--image
+
+#### Basic Architecture
+The new parallelized BFT protocol consists of leaders `L`, followers `F` and partitions `P` with `|L| = |F| = |P|`. Every machine running it executes as many BFT instances as partitions exists and for the current state of the protocol every machine holds exactly one leader. Furthermore there will be just one leader per BFT instance. A future improvement should make it possible to add create machines with multiple or no leader at all.
+
+--image
+
+#### Request Types
+With the new architecture the requests have to be split up into two types.
+
+##### Simple Request
+A simple request only accesses state objects from the same partition, thus avoiding synchronisation between partitions and BFT instances.
+
+--image
+
+##### Cross-Border Request
+A cross-border request accesses state objects across multiple partitions, thus forcing to synchronize the related partitions. Synchronisation means a request `r_i` has to be in `head position` in all partitions queues `Q` of the partitions which shall be accessed. Here a queue `Q_j` is just a buffer for incoming requests.
+
+--image
+
+Only when `r_i` is ready it can be used for consensus and execution. This ways the consistency can be guaranteed. But it will happen that `r_i` is at head for some `Q_j` at time `t` and for other `Q_k` not, which introduces active waiting until `HEAD(Q_k) = r_i` for all `k`.
