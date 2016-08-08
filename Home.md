@@ -34,16 +34,18 @@ Thus, the robustness and availability can be increased as the service doesn't fa
 Therefore, the replicated state machine service has to become *fault tolerant* and be able to agree on a state consensus. One general concept for handling *fail-stop* and *byzantine* failures is the **B**yzantine **F**ault **T**olerance protocol.
 
 ### BFT In A Nutshell
-A BFT system consists of a single leader `L` and a number of follower `F_j` machines with `j = n - 1`. When a client `C` requests  an operation `o_i`, the request `r` is sent to the leader which starts the three consensus rounds shown in figure ??.
+A BFT system consists of a single leader `L` and a number of follower `F` machines with `|F| = n - 1`. When a client `C` requests  an operation `o_i`, the request `r_i` is sent to the leader which starts the three consensus rounds shown in figure ??.
 
- 1. **Pre-Prepare**: the request `r_i` is delivered from `L` to all `F_j` (number of messages: n)
- 2. **Prepare**: all replicas send a `prepare` message to all other machines and wait for `2f` acknowledgments. Thereby, a total order can be guaranteed. (number of messages: n^2)
- 3. **Commit**: again all replicas send a `commit` message to all other machines and wait for `2f + 1`  acknowledgments. Now the system agreed on the same request and is able to execute it. (number of messages: n^2)
+--image
+
+ 1. **Pre-Prepare**: the request `r_i` is delivered from `L` to all `F` O(n)
+ 2. **Prepare**: all replicas send a `prepare` message to all other machines and wait for `2f` acknowledgments. Thereby, a total order can be guaranteed. O(n^2)
+ 3. **Commit**: again all replicas send a `commit` message to all other machines and wait for `2f + 1`  acknowledgments. Now the system agreed on the same request and is able to execute it. O(n^2)
 
 Afterwards the replicas returning the result of the operation execution to the requesting client `C`. This is waiting for `f + 1` responses.
 
 As it is easy to see two main problems arise with the protocol:
- - resource consumption: to agree on one request `2n^2 + n` messages are sent within the system. Furthermore `3f + 1` machines have to be provided to hold the consistency guarantees. Compared to `f + 1` machines and `n^2 + n` (?) messages sent for a fail-stop protocol, this is a huge increase.
+ - resource consumption: to agree on one request `O(2n^2) + O(n)` messages are sent within the system. Furthermore `3f + 1` machines have to be provided to hold the consistency guarantees. Compared to `f + 1` machines and `O(n^2) + O(n)` (?) messages sent for a fail-stop protocol, this is a huge increase.
  - single leader bottleneck (performance): to gain the total order all messages have to be sent through the single leader making him the performance bottleneck. The leader `L` determines the overall system performance.
 
 ### Multi-Leader Approach
