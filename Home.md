@@ -34,9 +34,11 @@ Thus, the robustness and availability can be increased as the service doesn't fa
 Therefore, the replicated state machine service has to become *fault tolerant* and be able to agree on a state consensus. One general concept for handling *fail-stop* and *byzantine* failures is the **B**yzantine **F**ault **T**olerance protocol.
 
 ### BFT In A Nutshell
-A BFT system consists of a single leader `L` and a number of follower `F` machines with `|F| = n - 1`. When a client `C` requests  an operation `o_i`, the request `r_i` is sent to the leader which starts the three consensus rounds shown in figure ??.
+A BFT system consists of a single leader `L` and a number of follower `F` machines with `|F| = n - 1`. When a client `C` requests  an operation `o_i`, the request `r_i` is sent to the leader which starts the three consensus rounds shown in the following figure.
 
---image
+<p align="center">
+  <img src="https://pheymann.github.io/scala.bft/img/pbft.svg" width=700 height=700 />
+<p/>
 
  1. **Pre-Prepare**: the request `r_i` is delivered from `L` to all `F` (n)
  2. **Prepare**: all replicas send a `prepare` message to all other machines and wait for `2f` acknowledgments. Thereby, a total order can be guaranteed. (n^2)
@@ -58,7 +60,9 @@ The basic assumption within BFT is that all requests are depending on each other
 #### Basic Architecture
 The new parallelized BFT protocol consists of leaders `L`, followers `F` and partitions `P` with `|L| = |F| = |P|`. Every machine running it executes as many BFT instances as partitions exists and for the current state of the protocol every machine holds exactly one leader. Furthermore there will be just one leader per BFT instance. A future improvement should make it possible to add create machines with multiple or no leader at all.
 
---image
+<p align="center">
+  <img src="https://pheymann.github.io/scala.bft/img/leader.svg" width=700 height=700 />
+<p/>
 
 #### Request Types
 With the new architecture the requests have to be split up into two types.
@@ -66,12 +70,16 @@ With the new architecture the requests have to be split up into two types.
 ##### Simple Request
 A simple request only accesses state objects from the same partition, thus avoiding synchronisation between partitions and BFT instances.
 
---image
+<p align="center">
+  <img src="https://pheymann.github.io/scala.bft/img/simple_request.svg" width=500 height=500 />
+<p/>
 
 ##### Cross-Border Request
 A cross-border request accesses state objects across multiple partitions, thus forcing to synchronize the related partitions. Synchronisation means a request `r_i` has to be in `head position` in all partitions queues `Q` of the partitions which shall be accessed. Here a queue `Q_j` is just a buffer for incoming requests.
 
---image
+<p align="center">
+  <img src="https://pheymann.github.io/scala.bft/img/cross_border_request.svg" width=400 height=400 />
+<p/>
 
 Only when `r_i` is ready it can be used for consensus and execution. This ways the consistency can be guaranteed. But it will happen that `r_i` is at head for some `Q_j` at time `t` and for other `Q_k` not, which introduces active waiting until `HEAD(Q_k) = r_i` for all `k`.
 
