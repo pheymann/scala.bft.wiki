@@ -7,6 +7,7 @@ Fore a detailed description of the BFT protocol read the paper [Practical Byzant
  - [Introduction](#short-introduction)
  - [BFT in a Nutshell](#bft-in-a-nutshell)
  - [Multi-Leader Approach](#multi-leader-approach)
+ - [Machine Learning to predict the best Partitioning](#machine-learning-to-predict-the-best-partitioning)
 
 ### Short Introduction
 The number of online services which are used in the daily life is largely increasing, just like the
@@ -96,3 +97,12 @@ Besides the introduced synchronization and therefore the loss of parallelism the
 <p/>
 
 In this scenario `r_0` waits for `r_1` to be executed and to release its CBS requests, and vis versa. Deadlock resolution strategies will be discussed later.
+
+### Machine Learning to predict the best Partitioning
+As described above it is possible to partition the state of the state machine and achieve parallelism within the BFT protocol. But this leads to a new problem: How to find the best partitioning? For some applications it may be an easy answer, as non of there state objects is related to the other. Therefore they just can be distributed by achieving:
+
+ - an equal number of objects in every partition
+ - an equal access rates in the partitions
+ - etc.
+
+But for data models which aren't that simple the 'best' partitioning has to be predicted out of the underlying data and the application behaviour. A detailed description of a solution I developed will be given later. It is based on graph partitioning.
