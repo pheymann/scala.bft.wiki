@@ -81,7 +81,18 @@ A cross-border request accesses state objects across multiple partitions, thus f
   <img src="https://pheymann.github.io/scala.bft/img/cross_border_request.svg" width=400 height=400 />
 <p/>
 
-Only when `r_i` is ready it can be used for consensus and execution. This ways the consistency can be guaranteed. But it will happen that `r_i` is at head for some `Q_j` at time `t` and for other `Q_k` not, which introduces active waiting until `HEAD(Q_k) = r_i` for all `k`.
+ - **Cross Border Execution** request: <br>
+ This instance of request `r_0` is located in the queue of that partition the machine is the leader of. The CBE request will be executed.
+ - **Cross Border Synchronization** request: <br>
+  This instance of request `r_0` is located in all queues of partitions which are accessed but where the current machine is not the leader of. They are only used the guarantee a deterministic execution of cross-border requests over all replicas.
 
-#### Deadlock Resolution for Cross-Border Requests
-...
+Only when `r_i` is ready it can be used for consensus and execution. This way the consistency can be guaranteed. But it will happen that `r_i` is at head for some `Q_j` at time `t` and for other `Q_k` not, which introduces active waiting until `HEAD(Q_k) = r_i` for all `k`.
+
+#### Deadlocks caused by Cross-Border Requests
+Besides the introduced synchronization and therefore the loss of parallelism the cross-border request have another disadvantage; they can lead to deadlocks. It is possible that multiple cb requests access the replicas at the same time leading to the following situation:
+
+<p align="center">
+  <img src="https://pheymann.github.io/scala.bft/img/nondeterminism.svg" width=400 height=400 />
+<p/>
+
+In this scenario `r_0` waits for `r_1` to be executed and to release its CBS requests, and vis versa. Deadlock resolution strategies will be discussed later.
